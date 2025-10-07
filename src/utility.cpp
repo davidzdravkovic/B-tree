@@ -1,5 +1,6 @@
 #include "../include/utility.h"
 #include "../include/bTree.h"
+#include "../include/insert.h"
 #include <iostream>
 #include <vector>
 
@@ -19,19 +20,15 @@ void Utility::bubble(std::vector<Btree*> *node) {
         }
     }
 }
-
-
 bool Utility :: rootSplit (std::vector<Btree*> *rootPtr) {
 
 
-
- 
-
   if ((rootPtr->size() == 5) && ((*rootPtr)[0]->parentPointer==nullptr)) {
 
-     
+    
   if((*rootPtr)[0]->leftPointer==nullptr) {
     Utility:: bubble(rootPtr);
+    
     int indexM = rootPtr->size() / 2;
 
     Btree* temp = (*rootPtr)[indexM];
@@ -65,792 +62,671 @@ bool Utility :: rootSplit (std::vector<Btree*> *rootPtr) {
 
        right1->parentPointer = rootPtr;
        right2->parentPointer = rootPtr;
+
+       left1->leftPointer = nullptr;
+    
+
+  
+       left2->rightPointer = nullptr;
+
+    ;
+       right1->leftPointer = nullptr;
+
+       
+       right2->rightPointer = nullptr;
+
      
 
       return true;
   }
+
 }
 return false;
 
 
 }
 
-void Utility :: childSplit (std::vector<Btree*> *childPtr) {
+bool Utility :: rootSplitByChild (std::vector<Btree*> *rootPtr, Btree *nextKey) {
+ 
+    int size = rootPtr->size();
+    int indexKey =searchIndex(rootPtr,nextKey,size); 
+    int indexM = rootPtr->size() / 2;
+   
     
 
-    int index = childPtr->size()/2;
-    Btree * key = (*childPtr)[index];
-    std::vector<Btree*> *parentVect=key->parentPointer;  
+    Btree* temp = (*rootPtr)[indexM];
 
-     key->parentPointer=(*parentVect)[0]->parentPointer;
+    Btree* middle=temp;
 
-     parentVect->push_back(key);
-     bubble(parentVect);
 
-     if(parentVect->size() == 3) {
-     threeElements(parentVect,childPtr,key);
-     }
+    Btree* left1 = (*rootPtr)[0];  
+    Btree* left2 = (*rootPtr)[1];
 
-     else if(parentVect->size() == 4) {
-      fourElements(parentVect,childPtr,key);
-     }
+    Btree* right1 = (*rootPtr)[3];
+    Btree* right2 = (*rootPtr)[4];
 
-     if(parentVect->size()==5 && ((*parentVect)[0]->parentPointer==nullptr)) {
-       rootSplit(parentVect);
-     }
-
-   if (parentVect->size()==5 && ((*parentVect)[0]->parentPointer!=nullptr)) {
-         fiveElementChild(parentVect,childPtr,key);
-         childSplit(parentVect);
-     }
-
-   
-
+      
+if(indexKey==2) {
+  right1->leftPointer = nextKey->rightPointer;
+  left2->rightPointer = nextKey->leftPointer;
+}
+if(indexKey==0) {
+  left2->leftPointer= nextKey->rightPointer;
 
 }
- void Utility :: threeElements(std::vector<Btree*> *&parentVect,std::vector<Btree*> *&childPtr, Btree *&key) {
-    if(parentVect->size()==3 && (key == (*parentVect)[0])) {
+if(indexKey==1) {
+  left1->rightPointer= nextKey->leftPointer;
 
-       key->leftPointer = (*parentVect)[1]->leftPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
+}
+if(indexKey==3) {
+  right2->leftPointer= nextKey->rightPointer;
 
-       (*parentVect)[1]->leftPointer=key->rightPointer;
+}
+if(indexKey==4) {
+  right1->rightPointer= nextKey->leftPointer;
 
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
+}
+ rootPtr->clear();
+    
+     middle->leftPointer = new std::vector<Btree*>();
 
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
+         middle->leftPointer->push_back(left1);
+         middle->leftPointer->push_back(left2);
 
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-     if(parentVect->size()==3 && (key == (*parentVect)[1])) {
-
-       key->leftPointer= (*parentVect)[0]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-        (*parentVect)[2]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-     if(parentVect->size()==3 && (key == (*parentVect)[2])) {
-
-       key->leftPointer = (*parentVect)[1]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
- }
-
- void Utility :: fourElements (std::vector<Btree*> *&parentVect,std::vector<Btree*> *&childPtr, Btree *&key) {
-
-if(parentVect->size()==4 && (key == (*parentVect)[0])) {
-
-       key->leftPointer = (*parentVect)[1]->leftPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-       (*parentVect)[1]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-     if(parentVect->size()==4 && (key == (*parentVect)[1])) {
-
-      key->leftPointer= (*parentVect)[0]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-        (*parentVect)[2]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-  if(parentVect->size()==4 && (key == (*parentVect)[2])) {
-
-       key->leftPointer = (*parentVect)[1]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-       (*parentVect)[3]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-
-     if(parentVect->size()==4 && (key == (*parentVect)[3])) {
-
-       key->leftPointer = (*parentVect)[2]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
- }
-
- void Utility :: fiveElementChild (std::vector<Btree*> *&parentVect,std::vector<Btree*> *&childPtr, Btree *&key) {
+    rootPtr->push_back(middle);
   
-  
-if(parentVect->size()==5 && (key == (*parentVect)[0])) {
 
-       key->leftPointer = (*parentVect)[1]->leftPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
+         left1->parentPointer = rootPtr;
+         left2->parentPointer = rootPtr;
 
-       (*parentVect)[1]->leftPointer=key->rightPointer;
+       middle->rightPointer = new std::vector<Btree*>();
 
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
+       middle->rightPointer->push_back(right1);
+       middle->rightPointer->push_back(right2);
+      
 
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
+       right1->parentPointer = rootPtr;
+       right2->parentPointer = rootPtr;
 
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-     if(parentVect->size()==5 && (key == (*parentVect)[1])) {
-
-      key->leftPointer= (*parentVect)[0]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-        (*parentVect)[2]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-  if(parentVect->size()==5 && (key == (*parentVect)[2])) {
-
-       key->leftPointer = (*parentVect)[1]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-       (*parentVect)[3]->leftPointer=key->rightPointer;
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-
-
-     if(parentVect->size()==5 && (key == (*parentVect)[3])) {
-
-       key->leftPointer = (*parentVect)[2]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-       (*parentVect)[4]->leftPointer= key->rightPointer;
-
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
-      if(parentVect->size()==5 && (key == (*parentVect)[4])) {
-
-       key->leftPointer = (*parentVect)[3]->rightPointer;
-       key->rightPointer = new std::vector<Btree*>(); 
-
-       
-
-        Btree * right1=(*childPtr)[3];
-        Btree * right2=(*childPtr)[4];
-
-       childPtr->erase(childPtr->begin() +3);
-       childPtr->erase(childPtr->begin() +3); 
-
-       key->rightPointer->push_back(right1);
-       key->rightPointer->push_back(right2);
-
-     }
- }
- void Utility :: insertThreeElement (std::vector<Btree*> *&childVect, Btree *&key) {
-
-     std::cout<<"HII" <<std::endl;
-     std::cout<<(*childVect)[2]->value<<std::endl;
      
 
-     std::cout << "childVect size: " << childVect->size() << std::endl;
-for(int i=0; i<childVect->size(); i++) {
-    std::cout << "Index " << i << " = " << (*childVect)[i]->value << std::endl;
-}
-  
-     bubble(childVect);
 
-     std::vector<Btree*> *kidOne=(*childVect)[1]->leftPointer;
-     Btree* childOne=(*kidOne)[1];
-     std::vector<Btree*> *kidZero=(*childVect)[0]->leftPointer;
-     Btree* childZero=(*kidZero)[0];
 
-if(childVect->size()==3 ) {
-    for(int i=0; i<3; i++) {
-        if(key==((*childVect)[i])) {
-     Btree* target = nullptr;
+         std::vector<Btree*>* vector1 = left1->leftPointer;
+         std::vector<Btree*>* vector2 = left1->rightPointer;
+         std::vector<Btree*>*vector3 =  left2->rightPointer;
 
-                
-            (*childVect)[1]->leftPointer;
+       for(int i=0; i<vector1->size(); i++){
+        Btree *element = (*vector1)[i];
+       element->parentPointer = middle->leftPointer;
+       }
+         for(int i=0; i<vector2->size(); i++){
+         Btree *element = (*vector2)[i];
+         element->parentPointer = middle->leftPointer;
+       }
+          for(int i=0; i<vector3->size(); i++){
+        Btree *element = (*vector3)[i];
+         element->parentPointer = middle->leftPointer;
+        }
 
-                if ((i == 0 && childOne->rightPointer == nullptr) || 
-                      (i == 1 && childZero->rightPointer == nullptr) ||
-                        ( i == 2 &&childOne->rightPointer == nullptr)) {
-                            std::cout<<"HERE"<<std::endl;                                          
-                    if(i == 0) {
+       std::vector<Btree*>* vectorR1 = right1->leftPointer;
+       std::vector<Btree*>* vectorR2 = right1->rightPointer;
+       std::vector<Btree*>*vectorR3 =  right2->rightPointer;
 
-                    key->parentPointer =childOne->parentPointer;
-                    }
-                  else  if(i == 1) {
+              for(int i=0; i<vectorR1->size(); i++){
+        Btree *element = (*vectorR1)[i];
+        element->parentPointer = middle->rightPointer;
+       }
+        for(int i=0; i<vectorR2->size(); i++){
+        Btree *element = (*vectorR2)[i];
+        element->parentPointer = middle->rightPointer;
+       }
+         for(int i=0; i<vectorR3->size(); i++){
+        Btree *element = (*vectorR3)[i];
+        element->parentPointer = middle->rightPointer;
+       }
 
-                    key->parentPointer =childZero->parentPointer;
-
-              
-                    }
-                  else  if(i == 2) {
-                    std::cout<<"HEYY"<<std::endl;
-
-                    key->parentPointer =childOne->parentPointer;
-                    
-;
-                    
-                    }
-                  
-
-                    key->leftPointer = nullptr;
-                    key->rightPointer = nullptr;
-                   
-                    return;
-                  
-                }
        
-                 else {
-                     
-                    if (i == 0) {
-                  std::vector<Btree*> *realChild  = (*childVect)[1]->leftPointer;
-                  std::cout<<"Hello"<<std::endl;
-                   
-                   if(realChild->size()==2) {
 
-                   Btree * keyR=(*childVect)[0];
+        middle->parentPointer = nullptr;
+     
 
-                    (*childVect)[1]->leftPointer->push_back(key);
-                   
-                    childVect->erase(childVect->begin());
-
-                    if((*childVect)[0]->leftPointer==nullptr) {
-                        return;
-                    }
-                    insertThreeElement((*childVect)[0]->leftPointer,keyR);
-                   }
-
-                   else  if(realChild->size()==3) {
-                    Btree * keyR=(*childVect)[0];
-
-                    (*childVect)[1]->leftPointer->push_back(key);
-                   
-                    childVect->erase(childVect->begin());
-
-                    if((*childVect)[0]->leftPointer==nullptr) {
-                        return;
-                    }
-                    insertForthElement((*childVect)[0]->leftPointer,keyR);
-                   }
-
-                     if(realChild->size()==4) {
-                    target->leftPointer->push_back(key);
-                    std::vector<Btree*> *real = (*childVect)[1]->leftPointer;
-                    (*real)[0]->parentPointer;
-
-                     childVect->erase(childVect->begin());
-
-                    if( (*real)[0]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-
-                } else if (i == 1) {
-
-                   target->rightPointer = (*childVect)[0]->rightPointer;
-                   std::vector<Btree*> *realChild = target->rightPointer;
-
-
-                   if(realChild->size()==2) {
-
-
-                    target->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    insertThreeElement(target->rightPointer,key);
-                   }
-
-                   else  if(realChild->size()==3) {
-                    target->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    insertForthElement(target->rightPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    target->rightPointer->push_back(key);
-
-                        childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-
-                } else if (i == 2) {
-                    
-                 std::vector<Btree*> *realChild  = (*childVect)[1]->leftPointer;
-                  std::cout<<"Hello"<<std::endl;
-                   
-                   if(realChild->size()==3) {
-
-                   Btree * keyR=(*childVect)[0];
-
-                    (*childVect)[1]->leftPointer->push_back(key);
-                   
-                    childVect->erase(childVect->begin());
-
-                    if((*childVect)[0]->leftPointer==nullptr) {
-                        return;
-                    }
-                    insertThreeElement((*childVect)[0]->leftPointer,keyR);
-                   }
-
-                   else  if(realChild->size()==3) {
-                    target->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +2);
-
-                    insertForthElement(target->rightPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    target->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +2);
-
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-                }
-                    
-                }
-                 
-                bubble(childVect);
-                childVect->erase(childVect->begin() + i);
-                return;
-            }
-        }
+      return true;
 }
- }
- void Utility :: insertForthElement (std::vector<Btree*> *&childVect, Btree *&key) {
+
+void Utility :: childSplit (std::vector<Btree*> *childPtr) {
+
+   int midIndex = childPtr->size() / 2;   
+   std::vector<Btree*> *father = (*childPtr)[0]->parentPointer;
+   Btree *fatherElement = (*father)[0];
+ 
+   
+    
+    Btree * temp = (*childPtr)[midIndex];
+    Btree *middle = temp;
 
 
-     bubble(childVect);
-if(childVect->size()==4 ) {
-    for(int i=0; i<4; i++) {
-        if(key==((*childVect)[i])) {
-    Btree *target = nullptr;
+//ne e dojdovniot tuka, tuku sredniot element se
+  
+    
+     childPtr->erase(childPtr->begin() + midIndex);
 
-                
+     father->push_back(middle);
+   
+  
+    if(fatherElement->parentPointer==nullptr) {
+      //stanuva zbor za root
+    middle->parentPointer=nullptr;
+   }
 
-                if ((i == 0 && (*childVect)[1]->leftPointer == nullptr) || 
-                      (i == 1 && (*childVect)[0]->leftPointer == nullptr) ||
-                        ( i == 2 && (*childVect)[1]->leftPointer == nullptr) ||
-                          ( i == 3 && (*childVect)[2]->leftPointer == nullptr) ) {
-                                                                                 
-                                                                         
-                    if(i == 0) {
-                    key->parentPointer = (*childVect)[1]->parentPointer ;
-                    }
-                  else  if(i == 1) {
-                    key->parentPointer = (*childVect)[0]->parentPointer ;
-                    }
-                  else  if(i == 2) {
-                    key->parentPointer = (*childVect)[1]->parentPointer ;
-                    }
-                     else  if(i == 3) {
-                    key->parentPointer = (*childVect)[2]->parentPointer ;
-                    }
-                    key->leftPointer = nullptr;
-                    key->rightPointer = nullptr;
-                } else {
-                    if (i == 0) {
-                    target->leftPointer = (*childVect)[1]->leftPointer;
-                   std::vector<Btree*> *realChild = target->leftPointer;
+    int size=father->size();
+    bubble(father);
+    int indexKey=searchIndex(father,middle,size);
 
-                   if(realChild->size()==2) {
-                    target->leftPointer->push_back(key);
+   Btree *child1 = (*childPtr)[0];
+   Btree *child2 = (*childPtr)[1];
 
-                     childVect->erase(childVect->begin());
+   Btree *child3 = (*childPtr)[2];
+   Btree *child4 = (*childPtr)[3];
 
-                    insertThreeElement(target->leftPointer,key);
-                   }
+   std::vector<Btree*> *leftFirst =child1->leftPointer;
+   std::vector<Btree*> *leftSecond =child1->rightPointer;
+   std::vector<Btree*> *leftThird =child2->rightPointer;
 
-                   else  if(realChild->size()==3) {
-                    target->leftPointer->push_back(key);
-
-                     childVect->erase(childVect->begin());
-
-                    insertForthElement(target->leftPointer,key);
-                   }
-
-                     if(realChild->size()==4) {
-                    target->leftPointer->push_back(key);
-
-                     childVect->erase(childVect->begin());
-
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-
-                } else if (i == 1) {
-
-                  target->rightPointer = (*childVect)[0]->rightPointer;
-                   std::vector<Btree*> *realChild = target->rightPointer;
+   std::vector<Btree*> *rightFirst =child3->leftPointer;
+   std::vector<Btree*> *rightSecond =child3->rightPointer;
+   std::vector<Btree*> *rightThird =child4->rightPointer;
+  
+  
 
 
-                   if(realChild->size()==2) {
-                    target->rightPointer->push_back(key);
+    if(size==2)
+                {
+       if(indexKey==0) {
 
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-                    insertThreeElement(target->rightPointer,key);
-                   }
+   
+   Btree * fatherElement = (*father)[1];
 
-                   else  if(realChild->size()==3) {
-                    target->rightPointer->push_back(key);
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->leftPointer = new std::vector<Btree*>();
+   middle->rightPointer = childPtr;
 
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-                    insertForthElement(target->rightPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    target->rightPointer->push_back(key);
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
+    
+   
+   Btree *firstElement = (*childPtr)[0];
+   Btree *secondElement =(*childPtr)[1];
 
-                } else if (i == 2) {
-                   
-                  std::vector<Btree*> *realChild = (*childVect)[0]->leftPointer;
+  middle->rightPointer->erase(middle->rightPointer->begin(), middle->rightPointer->begin() + 2);
 
+  middle->leftPointer->push_back(firstElement);
+  middle->leftPointer->push_back(secondElement);
+  }
 
-                   if(realChild->size()==2) {
-                   (*childVect)[0]->leftPointer->push_back(key);
-                     childVect->erase(childVect->begin(), childVect->begin() +2);
-                    insertThreeElement((*childVect)[0]->leftPointer,key);
-                   }
+if(indexKey==1) {
+   
+ 
+   Btree * fatherElement = (*father)[0];
+   
 
-                   else  if(realChild->size()==3) {
-                    (*childVect)[0]->leftPointer->push_back(key);
-                     childVect->erase(childVect->begin(), childVect->begin() +2);
-                    insertThreeElement((*childVect)[0]->leftPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    target->rightPointer->push_back(key);
-                      childVect->erase(childVect->begin(), childVect->begin() +2);
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-                }
-                else if (i == 3) {
-                 
-                  target->rightPointer = (*childVect)[2]->rightPointer;
-                   std::vector<Btree*> *realChild = target->rightPointer;
-
-
-                   if(realChild->size()==2) {
-                    target->rightPointer->push_back(key);
-                      childVect->erase(childVect->begin(), childVect->begin() +3);
-                    insertThreeElement(target->rightPointer,key);
-                   }
-
-                   else  if(realChild->size()==3) {
-                    target->rightPointer->push_back(key);
-
-                    childVect->erase(childVect->begin(), childVect->begin() +3);
-
-                    insertForthElement(target->rightPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    target->rightPointer->push_back(key);
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                       childVect->erase(childVect->begin(), childVect->begin() +3);
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childVect->erase(childVect->begin(), childVect->begin() +3);
-                        childSplit(realChild);
-                    }
-                   }
-                }
-                    
-                }
-                
-                bubble(childVect);
-                childVect->erase(childVect->begin() + i);
-                return;
-            }
-        }
-}
- }
-void Utility :: insertSecondElement(std::vector<Btree*> *&childVect, Btree *&key) {
-
-
-
-     bubble(childVect);
-     std::vector<Btree*>*kid=(*childVect)[0]->rightPointer;
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = fatherElement->rightPointer;
+    
+   
+ 
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
     
 
-    for(int i=0; i<3; i++) {
-        if(key==((*kid)[i])) {
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+ 
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+
+  
+}
+      }
+    
+if(size==3) {
+  if(indexKey==0) {
+   
+   Btree * fatherElement = (*father)[1];
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->leftPointer = new std::vector<Btree*>();
+   middle->rightPointer = childPtr;
+
+   Btree *firstElement = (*childPtr)[0];
+   Btree *secondElement =(*childPtr)[1];
+
+  middle->rightPointer->erase(middle->rightPointer->begin(), middle->rightPointer->begin() + 2);
+
+  middle->leftPointer->push_back(firstElement);
+  middle->leftPointer->push_back(secondElement);
+
+
+  
+}
+if(indexKey==1) {
+   
+ 
+   Btree * fatherElement = (*father)[2];
+
+ 
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+
+ 
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+   middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+if(size==3) {
+  fatherElement->leftPointer = middle->rightPointer;
+}
+   
+
+}
+if(indexKey==2) {
+    
+   
+   
+   Btree * fatherElement = (*father)[1];
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+   
+   
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+  
+ 
+  
+}
+
+
+  }
+  if(size==4) {
+  if(indexKey==0) {
+   
+
+   Btree * fatherElement = (*father)[1];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->leftPointer = new std::vector<Btree*>();
+   middle->rightPointer = childPtr;
+
+   Btree *firstElement = (*childPtr)[0];
+   Btree *secondElement =(*childPtr)[1];
+
+  middle->rightPointer->erase(middle->rightPointer->begin(), middle->rightPointer->begin() + 2);
+
+  middle->leftPointer->push_back(firstElement);
+  middle->leftPointer->push_back(secondElement);
+
+
+  
+  
+}
+if(indexKey==1) {
+   
+ 
+   Btree * fatherElement = (*father)[2];
+ 
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+ 
+ 
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+  middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+ fatherElement->leftPointer = middle->rightPointer;
+ 
+  
+}
+if(indexKey==2) {
+   
+  
+   Btree * fatherElement = (*father)[3];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+
+ 
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+   
+  fatherElement-> leftPointer = middle-> rightPointer;
+    
+ 
+}
+if(indexKey==3) {
+   
+
+ Btree * fatherElement = (*father)[2];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+   
+  
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
   
 
-                
 
+ 
+}
 
-                if ((i == 0 && (*childVect)[1]->leftPointer == nullptr) || 
-                      (i == 1 && (*childVect)[0]->rightPointer == nullptr) ) {
-                            std::cout<<"HERE1"<<std::endl;                                          
-                    if(i == 0) {
-                    key->parentPointer = (*childVect)[1]->parentPointer ;
-                    }
-                  else  if(i == 1) {
-                    key->parentPointer = (*childVect)[0]->parentPointer ;
-                    }
-                    key->leftPointer = nullptr;
-                    key->rightPointer = nullptr;
-                    return;
-                }
-       
-                 else {
-                     
-                    if (i == 0) {
-                  std::vector<Btree*> *realChild  = (*childVect)[1]->leftPointer;
-                  std::cout<<"Hello0000"<<std::endl;
-                  
-
-                   
-                   if(realChild->size()==2) {
-
-                    std::cout<<"Hello111"<<std::endl;
-                   Btree * keyR=(*childVect)[0];
-
-                    (*childVect)[1]->leftPointer->push_back(key);
-                   
-                    //  childVect->erase(childVect->begin());
-
-                    if((*childVect)[0]->leftPointer==nullptr) {
-                        return;
-                    }
-                    insertThreeElement((*childVect)[0]->leftPointer,keyR);
-                   }
-
-                   else  if(realChild->size()==3) {
-                   Btree * keyR=(*childVect)[0];
-
-                    (*childVect)[1]->leftPointer->push_back(key);
-                   
-                    childVect->erase(childVect->begin());
-
-                    if((*childVect)[0]->leftPointer==nullptr) {
-                        return;
-                    }
-                    insertThreeElement((*childVect)[0]->leftPointer,keyR);
-                   }
-
-                     if(realChild->size()==4) {
-                     (*childVect)[1]->leftPointer->push_back(key);
-                    std::vector<Btree*> *real = (*childVect)[1]->leftPointer;
-                    (*real)[0]->parentPointer;
-
-                     childVect->erase(childVect->begin());
-
-                    if( (*real)[0]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-
-                } else if (i == 1) {
-
-                   std::cout<<"AM i hereeeeee1"<<std::endl;
-                   std::vector<Btree*> *realChild = (*childVect)[0]->rightPointer;
-              
-               std::cout<<"Lets see: "<<key->value<<std::endl;
-
-                   if(realChild->size()==2) {
-
-
-                  (*childVect)[0]->rightPointer->push_back(key);
-                  bubble((*childVect)[0]->rightPointer);
-
-                
-
-                    insertThreeElement((*childVect)[0]->rightPointer,key);
-                   }
-
-                   else  if(realChild->size()==3) {
-                   (*childVect)[0]->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    insertForthElement((*childVect)[0]->rightPointer,key);
-                   }
-                     if(realChild->size()==4) {
-                    (*childVect)[0]->rightPointer->push_back(key);
-
-                        childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-    }
-    else if (i == 2) {
-
-                 
-                   std::vector<Btree*> *realChild = (*childVect)[0]->rightPointer;
-                   std::cout<<"AM i hereeeeee2"<<std::endl;
-                   std::cout<<"First i "<< (*kid)[1]->value<<std::endl;
-                std::cout<<"Second "<< (*kid)[2]->value<<std::endl;
-
-                std::vector<Btree*> *grandChild=(*kid)[1]->leftPointer;
-                 
-                   if((*kid)[1]->leftPointer!=nullptr) {
-                   if( grandChild->size()==2) {
-
-
-                  (*childVect)[0]->rightPointer->push_back(key);
-
-                    //  childVect->erase(childVect->begin(), childVect->begin() +2);
-
-                    insertThreeElement((*childVect)[0]->rightPointer,key);
-                   }
-
-                   else  if( grandChild->size()==3) {
-                   (*childVect)[0]->rightPointer->push_back(key);
-
-                     childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    insertForthElement((*childVect)[0]->rightPointer,key);
-                   }
-                     if( grandChild->size()==4) {
-                    (*childVect)[0]->rightPointer->push_back(key);
-
-                        childVect->erase(childVect->begin(), childVect->begin() +1);
-
-                    if((*childVect)[1]->parentPointer==nullptr) {
-                        rootSplit(realChild);
-                    }
-                    else{
-                        childSplit(realChild);
-                    }
-                   }
-    }
-    else {
-      return;
-    }
   }
-                 }
-        }
-      }
-    }
+  if(size==5) {
+  if(indexKey==0) {
+
+
+   Btree * fatherElement = (*father)[1];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->leftPointer = new std::vector<Btree*>();
+   middle->rightPointer = childPtr;
+
+   Btree *firstElement = (*childPtr)[0];
+   Btree *secondElement = (*childPtr)[1];
+
+  middle->rightPointer->erase(middle->rightPointer->begin(), middle->rightPointer->begin() + 2);
+
+  middle->leftPointer->push_back(firstElement);
+  middle->leftPointer->push_back(secondElement);
+
+  
+}
+if(indexKey==1) {
+   
+
+   Btree * fatherElement = (*father)[2];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = (*father)[0]->rightPointer;
+
+
+ 
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+ middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+ fatherElement->leftPointer = middle->rightPointer;
+
+
+  
+}
+if(indexKey==2) {
+   
+
+   Btree * fatherElement = (*father)[3];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+     
+   
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+ 
+   fatherElement->leftPointer = middle->rightPointer;
+
+  
+}
+if(indexKey==3) {
+   
+ 
+   Btree * fatherElement = (*father)[4];
+
+  
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+   
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+ middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+
+    fatherElement->leftPointer = middle->rightPointer;
+  
+
+
+  
+}
+if(indexKey==4) {
+  
+ Btree * fatherElement = (*father)[3];
+
+   middle->parentPointer = fatherElement->parentPointer;
+   middle->rightPointer = new std::vector<Btree*>();
+   middle->leftPointer = childPtr;
+
+     
+   
+   Btree *thirdElement = (*childPtr)[2];
+   Btree *forthElement = (*childPtr)[3];
+
+middle->leftPointer->erase( middle->leftPointer->begin() + 2,middle->leftPointer->begin() + 4 );
+
+  middle->rightPointer->push_back(thirdElement);
+  middle->rightPointer->push_back(forthElement);
+
+  
+}
+
+  }
+  if(child1->leftPointer !=nullptr) {
+    for(int i=0; i<leftFirst->size(); i++) {
+    Btree *gElement = (*leftFirst)[i];
+    gElement->parentPointer = middle->leftPointer;
+
+  }
+   for(int i=0; i<leftSecond->size(); i++) {
+    Btree *gElement = (*leftSecond)[i];
+    gElement->parentPointer = middle->leftPointer;
+
+  }
+   for(int i=0; i<leftThird->size(); i++) {
+    Btree *gElement = (*leftThird)[i];
+    gElement->parentPointer = middle->leftPointer;
+
+  }
+   for(int i=0; i<rightFirst->size(); i++) {
+    Btree *gElement = (*rightFirst)[i];
+    gElement->parentPointer = middle->rightPointer;
+
+  }
+   for(int i=0; i<rightSecond->size(); i++) {
+    Btree *gElement = (*rightSecond)[i];
+    gElement->parentPointer = middle->rightPointer;
+
+  }
+   for(int i=0; i<rightThird->size(); i++) {
+    Btree *gElement = (*rightThird)[i];
+    gElement->parentPointer = middle->rightPointer;
+
+  }
+}
+  
+  if(fatherElement->parentPointer == nullptr&&(size == 5)) {
+
+    rootSplitByChild(father,middle);
+  }
+
+   else if(fatherElement->parentPointer != nullptr&&(size == 5)) {
+
+    childSplit(father);
+  
+  }
+}
+
+
+
+int Utility ::searchIndex (std::vector<Btree*> *node, Btree *key, size_t size) {
+    
+ for(int i=0; i<size; i++) {
+ if(key==(*node)[i]) {
+  return i;
+ }
+ }
+
+}
+
+bool Utility :: checkingLeaf (std::vector<Btree*> *node, Btree *key,int index) {
+
+ 
+size_t size=node->size();
+// 1 3 4
+
+ 
+ if(size==3) {
+  
+  if((index==0 &&(*node)[1]->leftPointer==nullptr)||
+     (index==1 &&(*node)[0]->leftPointer==nullptr)||                                            
+     (index==2 &&(*node)[0]->leftPointer==nullptr))
+    {
+       if(index==0) {
+      
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+      else if(index==1) {
+        
+         key->parentPointer=(*node)[0]->parentPointer;
+       }
+     else  if(index==2) {
+      
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+   
+       
+       key->leftPointer=nullptr;
+       key->rightPointer=nullptr;
+
+       return true;
+  }
+  else {
+return false;
+  }
+}
+if(size==4) {
+  if((index==0 &&(*node)[1]->leftPointer==nullptr)||
+     (index==1 &&(*node)[0]->leftPointer==nullptr)||                                            
+     (index==2 &&(*node)[0]->leftPointer==nullptr)||
+     (index==3 &&(*node)[0]->leftPointer==nullptr) )
+    {
+       if(index==0) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+      else if(index==1) {
+         key->parentPointer=(*node)[0]->parentPointer;
+       }
+     else  if(index==2) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+       else  if(index==3) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+       key->leftPointer=nullptr;
+       key->rightPointer=nullptr;
+
+       return true;
+  }
+  else {
+  return false;
+  }
+}
+if(size==5) {
+  if((index==0 &&(*node)[1]->leftPointer==nullptr)||
+     (index==1 &&(*node)[0]->leftPointer==nullptr)||                                            
+     (index==2 &&(*node)[0]->leftPointer==nullptr)||
+     (index==3 &&(*node)[0]->leftPointer==nullptr)||
+      (index==4 &&(*node)[0]->leftPointer==nullptr) ) {
+       if(index==0) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+      else if(index==1) {
+         key->parentPointer=(*node)[0]->parentPointer;
+       }
+     else  if(index==2) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+       else  if(index==3) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+        else  if(index==4) {
+         key->parentPointer=(*node)[1]->parentPointer;
+       }
+       key->leftPointer=nullptr;
+       key->rightPointer=nullptr;
+
+       return true;
+  }
+  else {
+  return false;
+  }
+}
+//size 5 leaf
+return false;
+ 
+} 

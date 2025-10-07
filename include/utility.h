@@ -7,20 +7,12 @@ class Utility {
 public :
  static void bubble (std::vector<Btree*> *node);
  static bool rootSplit(std::vector<Btree*> *rootPtr);
- static void childSplit(std::vector<Btree*> *childPtr);\
+ static bool rootSplitByChild(std::vector<Btree*> *rootPtr, Btree *nextKey);
+ static void childSplit(std::vector<Btree*> *childPtr);
 
-  static void threeElements(std::vector<Btree*> *&parentVect, std::vector<Btree*> *&childPtr, Btree *&key);
-  static void fourElements(std::vector<Btree*> *&parentVect, std::vector<Btree*> *&childPtr,  Btree *&key);
 
-  static void fiveElementChild(std::vector<Btree*> *&parentVect, std::vector<Btree*> *&childPtr,  Btree *&key);
-
-  static void insertSecondElement(std::vector<Btree*> *&childVect, Btree *&key);
-
-  static void insertThreeElement(std::vector<Btree*> *&childVect, Btree *&key);
-
-  static void insertForthElement(std::vector<Btree*> *&childVect, Btree *&key);
- 
-   static void insertFifthElement(std::vector<Btree*> *&childVect, Btree *&key);
+static int searchIndex(std::vector<Btree*> *node, Btree *key,size_t size);
+static bool checkingLeaf(std::vector<Btree*> *node, Btree *key,int index);
 
 };
 

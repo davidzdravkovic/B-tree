@@ -6,6 +6,8 @@ class Btree {
 
 public:
 
+ Btree() {}    
+
 static std::vector<Btree*>* root;
 
 std::vector<Btree*>* leftPointer=nullptr;

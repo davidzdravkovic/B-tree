@@ -6,5 +6,5 @@ include_directories(include)
 
 file(GLOB SOURCES "src/*.cpp")
 
-add_executable(bTree src/main.cpp src/bTree.cpp src/utility.cpp)
+add_executable(bTree src/main.cpp src/bTree.cpp src/utility.cpp src/insert.cpp)
 
